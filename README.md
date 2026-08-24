@@ -60,6 +60,9 @@ jobs:
 the two that differ between our services are read, so the same job definition
 works against any of them.
 
+`DB_SCHEMA` is created if it is not there. A schema-scoped service is the one
+case where there may be nothing to put the ledger in yet.
+
 What our own services do is ship the schema as an image of its own — busybox with
 the `.sql` files in it, a couple of megabytes — and copy it out in an init
 container:

@@ -66,6 +66,15 @@ func run() error {
 		if err := db.PingContext(ctx); err != nil {
 			return fmt.Errorf("reach the database: %w", err)
 		}
+
+		// a schema-scoped service is the one case where there may be nothing to
+		// put the ledger in yet; the dsn already points at it, so all that is
+		// left is for it to exist
+		if schema := os.Getenv("DB_SCHEMA"); schema != "" {
+			if _, err := db.ExecContext(ctx, fmt.Sprintf("CREATE SCHEMA IF NOT EXISTS %q", schema)); err != nil {
+				return fmt.Errorf("create the schema %s: %w", schema, err)
+			}
+		}
 	}
 
 	carried, err := migrations.All()
